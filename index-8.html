@@ -1,0 +1,269 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>LifeDrop | Blood Bank Portal</title>
+  <style>
+    :root { --red:#c62828; --dark:#252525; --muted:#666; --light:#fff5f5; --line:#eadede; }
+    * { box-sizing:border-box; }
+    body { margin:0; font-family:Arial, sans-serif; color:var(--dark); background:#fafafa; }
+    header { background:linear-gradient(120deg,#a91520,#e53935); color:white; padding:22px 6%; }
+    .nav { display:flex; align-items:center; justify-content:space-between; gap:16px; flex-wrap:wrap; }
+    .brand { font-size:25px; font-weight:800; letter-spacing:.3px; }
+    nav a { color:white; text-decoration:none; margin-left:18px; font-weight:600; }
+    .hero { padding:55px 6%; background:var(--light); display:grid; grid-template-columns:1.4fr 1fr; gap:28px; align-items:center; }
+    .hero h1 { font-size:clamp(30px,5vw,48px); margin:0 0 12px; color:#8e171e; }
+    .hero p { color:#555; line-height:1.6; max-width:620px; }
+    .hero-card { background:white; border:1px solid var(--line); border-radius:16px; padding:24px; box-shadow:0 8px 25px #6b111115; }
+    .hero-card strong { display:block; color:var(--red); font-size:34px; margin-bottom:5px; }
+    main { width:min(1120px,90%); margin:36px auto 60px; }
+    section { margin:38px 0; scroll-margin-top:20px; }
+    h2 { color:#8e171e; margin-bottom:8px; }
+    .sub { color:var(--muted); margin-top:0; line-height:1.5; }
+    .grid { display:grid; grid-template-columns:repeat(4,1fr); gap:14px; }
+    .blood-card { background:white; border:1px solid var(--line); border-radius:12px; padding:18px; text-align:center; }
+    .group { font-size:28px; font-weight:800; color:var(--red); }
+    .units { font-size:24px; font-weight:700; margin:8px 0 2px; }
+    .small { font-size:12px; color:var(--muted); }
+    .panel { background:white; border:1px solid var(--line); border-radius:14px; padding:22px; }
+    .filters, .form-grid { display:grid; grid-template-columns:repeat(2,1fr); gap:14px; }
+    label { display:block; font-weight:600; font-size:14px; margin-bottom:6px; }
+    input, select, textarea { width:100%; padding:12px; border:1px solid #d7caca; border-radius:8px; font:inherit; background:white; }
+    input:focus, select:focus, textarea:focus { outline:2px solid #f3b1b1; border-color:var(--red); }
+    .field.full { grid-column:1/-1; }
+    button { border:0; border-radius:8px; padding:12px 18px; background:var(--red); color:white; font-weight:700; cursor:pointer; }
+    button:hover { background:#991b1b; }
+    .secondary { background:#5c5555; }
+    .actions { display:flex; gap:10px; flex-wrap:wrap; margin-top:16px; }
+    .notice { background:#fff7e6; border:1px solid #f0d9a7; color:#684d16; border-radius:9px; padding:12px 14px; line-height:1.5; font-size:13px; }
+    .success { color:#176b36; font-weight:600; margin-top:12px; }
+    .table-wrap { overflow-x:auto; }
+    table { width:100%; border-collapse:collapse; margin-top:14px; min-width:500px; }
+    th, td { text-align:left; padding:12px; border-bottom:1px solid var(--line); }
+    th { background:#fff1f1; color:#8e171e; }
+    .empty { color:var(--muted); padding:14px 0; }
+    footer { background:#262020; color:#eee; text-align:center; padding:22px; font-size:13px; }
+    .page { display:none; }
+    .page.active { display:block; }
+    .page-nav { display:flex; align-items:center; gap:10px; flex-wrap:wrap; }
+    .page-nav button { background:transparent; color:white; padding:9px 12px; }
+    .page-nav button:hover { background:#ffffff22; }
+    .dashboard { width:min(1120px,90%); margin:34px auto 60px; }
+    .dashboard h2 { text-align:center; font-size:30px; margin-bottom:8px; }
+    .dashboard-intro { text-align:center; color:var(--muted); margin:0 auto 26px; }
+    .dashboard-grid { display:grid; grid-template-columns:repeat(3,1fr); gap:18px; }
+    .dashboard-card { min-height:170px; background:white; border:1px solid var(--line); border-radius:16px; padding:22px 14px; color:var(--dark); display:flex; flex-direction:column; align-items:center; justify-content:center; gap:10px; box-shadow:0 5px 18px #6b11110d; }
+    .dashboard-card:hover { border-color:var(--red); transform:translateY(-2px); }
+    .dashboard-icon { width:64px; height:64px; border-radius:50%; background:#fff0f0; display:grid; place-items:center; font-size:32px; }
+    .dashboard-card strong { color:#8e171e; font-size:17px; }
+    .back-home { margin-bottom:16px; }
+    button:disabled { opacity:.45; cursor:not-allowed; }
+    @media(max-width:760px) { .hero { grid-template-columns:1fr; padding:38px 6%; } .grid { grid-template-columns:repeat(2,1fr); } .filters,.form-grid { grid-template-columns:1fr; } nav a { margin:0 12px 0 0; } }
+    @media(max-width:380px) { .grid { grid-template-columns:1fr 1fr; gap:8px; } .blood-card { padding:12px 6px; } }
+  </style>
+</head>
+<body>
+<header>
+  <div class="nav">
+    <div class="brand">❤ LifeDrop Blood Bank</div>
+    <nav class="page-nav">
+      <button type="button" data-page="home">⌂ Home</button>
+      <button type="button" data-page="availability">🩸 Availability</button>
+      <button type="button" data-page="register">📝 Register</button>
+      <button type="button" data-page="donors">👥 Donor list</button>
+    </nav>
+  </div>
+</header>
+
+<div id="page-home" class="page active">
+<div class="hero">
+  <div>
+    <h1>Donate blood. Share life.</h1>
+    <p>Register as a donor and check the blood groups listed in this college-project demonstration. A small act can make a big difference.</p>
+    <a href="#register"><button>Register as donor</button></a>
+  </div>
+  <div class="hero-card">
+    <strong>8 blood groups</strong>
+    <div>Browse A+, A−, B+, B−, AB+, AB−, O+ and O−.</div>
+    <p class="small">Demo portal • Not connected to a real blood bank</p>
+  </div>
+</div>
+
+  <div class="dashboard">
+    <h2>Welcome to LifeDrop</h2>
+    <p class="dashboard-intro">Choose an option below to continue.</p>
+    <div class="dashboard-grid">
+      <button class="dashboard-card" type="button" data-page="availability"><span class="dashboard-icon">🩸</span><strong>Blood Availability</strong><span class="small">View available blood groups</span></button>
+      <button class="dashboard-card" type="button" data-page="register"><span class="dashboard-icon">📝</span><strong>Donor Registration</strong><span class="small">Register as a blood donor</span></button>
+      <button class="dashboard-card" type="button" data-page="donors"><span class="dashboard-icon">👥</span><strong>Registered Donors</strong><span class="small">View donor details</span></button>
+    </div>
+  </div>
+  <div class="notice"><strong>Important:</strong> This is a student project prototype. Availability figures are fictional sample data. For actual blood requirements, contact a licensed blood bank or hospital and confirm stock, compatibility and eligibility with qualified staff. Donor eligibility depends on medical screening; registration does not mean someone is eligible to donate.</div>
+</div>
+
+<main>
+  <section id="page-availability" class="page">
+    <button class="secondary back-home" type="button" data-page="home">← Back to Home</button>
+    <h2>Blood availability</h2>
+    <p class="sub">Sample inventory for demonstration only. These quantities are not live stock and must not be used for medical decisions.</p>
+    <div class="grid" id="bloodCards"></div>
+    <div class="panel" style="margin-top:18px">
+      <div class="filters">
+        <div>
+          <label for="bloodFilter">Filter by blood group</label>
+          <select id="bloodFilter">
+            <option value="All">All groups</option>
+            <option>A+</option><option>A-</option><option>B+</option><option>B-</option>
+            <option>AB+</option><option>AB-</option><option>O+</option><option>O-</option>
+          </select>
+        </div>
+        <div>
+          <label for="cityFilter">Filter by city</label>
+          <input id="cityFilter" placeholder="Enter city (e.g. Pune)">
+        </div>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Blood group</th><th>Sample units</th><th>City</th><th>Status</th></tr></thead>
+          <tbody id="availabilityRows"></tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <section id="page-register" class="page">
+    <button class="secondary back-home" type="button" data-page="home">← Back to Home</button>
+    <h2>Donor registration</h2>
+    <p class="sub">Enter details to add a sample donor record to this browser.</p>
+    <div class="panel">
+      <form id="donorForm">
+        <div class="form-grid">
+          <div class="field"><label for="name">Full name *</label><input id="name" required maxlength="60" placeholder="Your name"></div>
+          <div class="field"><label for="age">Age *</label><input id="age" type="number" min="18" max="65" required placeholder="18–65"></div>
+          <div class="field"><label for="phone">Phone number *</label><input id="phone" type="tel" required pattern="[0-9+\-\s]{10,15}" placeholder="10-digit phone number"></div>
+          <div class="field"><label for="gender">Gender *</label><select id="gender" required><option value="">Select gender</option><option>Female</option><option>Male</option><option>Other</option><option>Prefer not to say</option></select></div>
+          <div class="field"><label for="blood">Blood group *</label>
+            <select id="blood" required><option value="">Select group</option><option>A+</option><option>A-</option><option>B+</option><option>B-</option><option>AB+</option><option>AB-</option><option>O+</option><option>O-</option></select>
+          </div>
+          <div class="field"><label for="city">City *</label><input id="city" required placeholder="e.g. Pune"></div>
+          <div class="field"><label for="lastDonation">Last donation date (optional)</label><input id="lastDonation" type="date"></div>
+        </div>
+        <div class="actions"><button type="submit">Submit registration</button><button type="reset" class="secondary">Clear form</button></div>
+        <div id="formMessage" aria-live="polite"></div>
+      </form>
+    </div>
+  </section>
+
+  <section id="page-donors" class="page">
+    <button class="secondary back-home" type="button" data-page="home">← Back to Home</button>
+    <h2>Registered donors</h2>
+    <p class="sub">Records entered on this device are shown below. This is a local demo list, not a secure production database.</p>
+    <div class="panel table-wrap">
+      <table>
+        <thead><tr><th>Name</th><th>Gender</th><th>Phone number</th><th>Blood group</th><th>City</th></tr></thead>
+        <tbody id="donorRows"></tbody>
+      </table>
+      <div class="actions" style="align-items:center;justify-content:space-between">
+        <button class="secondary" id="prevDonors" type="button">Previous</button>
+        <span id="donorPageInfo" class="small" aria-live="polite">Page 1</span>
+        <button id="nextDonors" type="button">Next</button>
+      </div>
+      <div class="actions"><button class="secondary" id="clearDonors" type="button">Clear demo registrations</button></div>
+      <p class="small">Do not enter real personal or medical information into this demo website.</p>
+    </div>
+  </section>
+
+
+</main>
+<footer>© 2026 LifeDrop Blood Bank • College project demonstration</footer>
+
+<script>
+  // Fictional sample inventory. Replace only with verified data from an authorized blood bank.
+  const inventory = [
+    {group:"A+", units:12, city:"Pune"}, {group:"A-", units:4, city:"Pune"},
+    {group:"B+", units:9, city:"Pune"}, {group:"B-", units:2, city:"Pune"},
+    {group:"AB+", units:5, city:"Pune"}, {group:"AB-", units:1, city:"Pune"},
+    {group:"O+", units:15, city:"Pune"}, {group:"O-", units:3, city:"Pune"}
+  ];
+  const $ = id => document.getElementById(id);
+  function renderAvailability() {
+    $("bloodCards").innerHTML = inventory.map(item => `
+      <div class="blood-card"><div class="group">${item.group}</div>
+      <div class="units">${item.units}</div><div class="small">sample units</div></div>`).join("");
+    const group = $("bloodFilter").value;
+    const city = $("cityFilter").value.trim().toLowerCase();
+    const matches = inventory.filter(x => (group === "All" || x.group === group) && x.city.toLowerCase().includes(city));
+    $("availabilityRows").innerHTML = matches.length ? matches.map(x => `
+      <tr><td><strong>${x.group}</strong></td><td>${x.units}</td><td>${x.city}</td>
+      <td>${x.units > 0 ? "Sample listing" : "Not listed"}</td></tr>`).join("") :
+      '<tr><td colspan="4">No matching sample records.</td></tr>';
+  }
+  function getDonors() {
+    try { return JSON.parse(localStorage.getItem("lifedrop_demo_donors") || "[]"); }
+    catch { return []; }
+  }
+  let donorPage = 0;
+  const donorsPerPage = 5;
+  function renderDonors() {
+    const donors = getDonors();
+    const totalPages = Math.max(1, Math.ceil(donors.length / donorsPerPage));
+    donorPage = Math.min(donorPage, totalPages - 1);
+    const start = donorPage * donorsPerPage;
+    const pageDonors = donors.slice(start, start + donorsPerPage);
+    $("donorRows").innerHTML = pageDonors.length ? pageDonors.map(d =>
+      `<tr><td>${escapeHTML(d.name)}</td><td>${escapeHTML(d.gender || "Not provided")}</td><td>${escapeHTML(d.phone || "Not provided")}</td><td>${escapeHTML(d.blood)}</td><td>${escapeHTML(d.city)}</td></tr>`
+    ).join("") : '<tr><td colspan="5" class="empty">No demo registrations yet.</td></tr>';
+    $("donorPageInfo").textContent = `Page ${donorPage + 1} of ${totalPages}`;
+    $("prevDonors").disabled = donorPage === 0;
+    $("nextDonors").disabled = donorPage >= totalPages - 1;
+  }
+  function escapeHTML(value) {
+    return String(value).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+  }
+  $("bloodFilter").addEventListener("change", renderAvailability);
+  $("cityFilter").addEventListener("input", renderAvailability);
+  $("donorForm").addEventListener("submit", event => {
+    event.preventDefault();
+    const age = Number($("age").value);
+    if (age < 18 || age > 65) {
+      $("formMessage").innerHTML = '<p class="success" style="color:#a11">For this demo, registration age must be between 18 and 65.</p>';
+      return;
+    }
+    const donor = {
+      name:$("name").value.trim(), age, phone:$("phone").value.trim(), gender:$("gender").value,
+      blood:$("blood").value, city:$("city").value.trim(),
+      lastDonation:$("lastDonation").value
+    };
+    const donors = getDonors();
+    donors.push(donor);
+    donorPage = Math.floor((donors.length - 1) / donorsPerPage);
+    localStorage.setItem("lifedrop_demo_donors", JSON.stringify(donors));
+    $("formMessage").innerHTML = '<p class="success">Demo registration saved on this device.</p>';
+    $("donorForm").reset();
+    renderDonors();
+  });
+  $("prevDonors").addEventListener("click", () => { donorPage = Math.max(0, donorPage - 1); renderDonors(); });
+  $("nextDonors").addEventListener("click", () => { donorPage += 1; renderDonors(); });
+  $("clearDonors").addEventListener("click", () => {
+    if (confirm("Delete all demo registrations saved in this browser?")) {
+      localStorage.removeItem("lifedrop_demo_donors");
+      renderDonors();
+      $("formMessage").textContent = "Demo registrations cleared.";
+    }
+  });
+  function showPage(page) {
+    document.querySelectorAll(".page").forEach(el => el.classList.remove("active"));
+    const target = $("page-" + page);
+    if (target) target.classList.add("active");
+    window.scrollTo({top:0, behavior:"smooth"});
+    if (page === "donors") renderDonors();
+  }
+  document.querySelectorAll("[data-page]").forEach(button => {
+    button.addEventListener("click", () => showPage(button.dataset.page));
+  });
+  renderAvailability();
+  renderDonors();
+</script>
+</body>
+</html>
